@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>For Amulya</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    font-family: 'Segoe UI', sans-serif;
+  }
+
+  body {
+    background: linear-gradient(135deg, #2b1055, #7597de, #ff9a9e);
+    background-size: 400% 400%;
+    animation: bgShift 12s ease infinite;
+    position: relative;
+  }
+
+  @keyframes bgShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  #questionScreen {
+    height: 100vh;
+    width: 100vw;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    position: relative;
+    z-index: 5;
+  }
+
+  .progress {
+    position: absolute;
+    top: 30px;
+    color: #ffffffaa;
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+  }
+
+  .question-text {
+    font-size: 2.1rem;
+    color: #fff;
+    text-shadow: 0 0 15px rgba(255,255,255,0.6);
+    margin-bottom: 40px;
+    padding: 0 20px;
+    max-width: 700px;
+  }
+
+  .question-text.pop {
+    animation: pop 0.5s ease;
+  }
+
+  @keyframes pop {
+    from { transform: scale(0.7); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .btn-row {
+    position: relative;
+    display: flex;
+    gap: 30px;
+    align-items: center;
+    justify-content: center;
+    height: 80px;
+  }
+
+  button {
+    font-size: 1.2rem;
+    padding: 14px 36px;
+    border-radius: 30px;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+  }
+
+  #yesBtn {
+    background: #fff;
+    color: #d1478a;
+    transition: transform 0.3s ease;
+  }
+
+  #yesBtn:hover {
+    transform: scale(1.1);
+  }
+
+  #noBtn {
+    background: transparent;
+    border: 2px solid #fff;
+    color: #fff;
+    position: relative;
+    transition: left 0.15s ease, top 0.15s ease;
+  }
+
+  .hint {
+    margin-top: 30px;
+    color: #ffffffcc;
+    font-size: 0.95rem;
+    font-style: italic;
+    opacity: 0;
+    animation: fadeInHint 1s ease forwards;
+    animation-delay: 3s;
+  }
+
+  @keyframes fadeInHint {
+    to { opacity: 1; }
+  }
+
+  #celebrationScreen {
+    height: 100vh;
+    width: 100vw;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 5;
+  }
+
+  .container {
+    text-align: center;
+    z-index: 10;
+  }
+
+  .name {
+    font-size: 3.2rem;
+    color: #fff;
+    text-shadow: 0 0 20px rgba(255,255,255,0.7);
+    letter-spacing: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    border-right: 3px solid #fff;
+    width: 0;
+    margin: 0 auto;
+  }
+
+  .name.typing {
+    animation: typing 1.8s steps(21) forwards, blink 0.7s step-end infinite;
+  }
+
+  @keyframes typing {
+    from { width: 0; }
+    to { width: 21ch; }
+  }
+
+  @keyframes blink {
+    50% { border-color: transparent; }
+  }
+
+  .message {
+    margin-top: 30px;
+    font-size: 1.3rem;
+    color: #fff;
+    opacity: 0;
+    text-shadow: 0 0 10px rgba(0,0,0,0.4);
+    padding: 0 20px;
+  }
+
+  .message.show {
+    animation: fadeIn 2s ease forwards;
+  }
+
+  @keyframes fadeIn {
+    to { opacity: 1; }
+  }
+
+  .heart, .confetti {
+    position: absolute;
+    bottom: -10%;
+    pointer-events: none;
+  }
+
+  .heart {
+    color: #ff6b81;
+    font-size: 20px;
+    animation: floatUp linear infinite;
+    opacity: 0.85;
+  }
+
+  @keyframes floatUp {
+    0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 0.9; }
+    100% { transform: translateY(-110vh) rotate(360deg) scale(1.3); opacity: 0; }
+  }
+
+  .confetti {
+    width: 8px;
+    height: 14px;
+    top: -5%;
+    bottom: auto;
+    animation: confettiFall linear forwards;
+  }
+
+  @keyframes confettiFall {
+    to { transform: translateY(110vh) rotate(720deg); opacity: 0.3; }
+  }
+</style>
+</head>
+<body>
+
+<div id="questionScreen">
+  <div class="progress" id="progressText">Question 1 of 4</div>
+  <div class="question-text pop" id="questionText"></div>
+  <div class="btn-row" id="btnRow">
+    <button id="yesBtn" onclick="nextStep()">Yes 💖</button>
+    <button id="noBtn">No</button>
+  </div>
+  <div class="hint">psst... "No" doesn't really work here 😉</div>
+</div>
+
+<div id="celebrationScreen">
+  <div class="container">
+    <div class="name" id="nameText">Happy Birthday Amulya</div>
+    <div class="message" id="msgText">You deserve every bit of happiness today and always. I'm so lucky to have you 💕</div>
+  </div>
+</div>
+
+<script>
+  const questions = [
+    "Will you let me spoil you rotten today, Amulya? 🎂",
+    "Do you promise to smile through this whole thing? 😄",
+    "Am I your favorite person, at least for today? 😉",
+    "Ready for your birthday surprise?? 🎉"
+  ];
+
+  let currentQuestion = 0;
+
+  const questionText = document.getElementById('questionText');
+  const progressText = document.getElementById('progressText');
+  const noBtn = document.getElementById('noBtn');
+
+  function showQuestion() {
+    questionText.textContent = questions[currentQuestion];
+    progressText.textContent = 'Question ' + (currentQuestion + 1) + ' of ' + questions.length;
+    questionText.classList.remove('pop');
+    void questionText.offsetWidth;
+    questionText.classList.add('pop');
+
+    noBtn.style.position = 'relative';
+    noBtn.style.left = '0px';
+    noBtn.style.top = '0px';
+  }
+
+  function nextStep() {
+    currentQuestion++;
+    if (currentQuestion < questions.length) {
+      showQuestion();
+    } else {
+      celebrate();
+    }
+  }
+
+  function dodge() {
+    const btnW = noBtn.offsetWidth;
+    const btnH = noBtn.offsetHeight;
+
+    const maxX = window.innerWidth - btnW - 20;
+    const maxY = window.innerHeight - btnH - 20;
+
+    const newX = Math.max(20, Math.random() * maxX);
+    const newY = Math.max(20, Math.random() * maxY);
+
+    noBtn.style.position = 'fixed';
+    noBtn.style.left = newX + 'px';
+    noBtn.style.top = newY + 'px';
+  }
+
+  noBtn.addEventListener('mouseover', dodge);
+  noBtn.addEventListener('click', dodge);
+  noBtn.addEventListener('touchstart', function(e) {
+    e.preventDefault();
+    dodge();
+  });
+
+  function celebrate() {
+    document.getElementById('questionScreen').style.display = 'none';
+    const screen = document.getElementById('celebrationScreen');
+    screen.style.display = 'flex';
+
+    const nameEl = document.getElementById('nameText');
+    nameEl.classList.add('typing');
+
+    setTimeout(() => {
+      document.getElementById('msgText').classList.add('show');
+    }, 2000);
+
+    startHearts();
+    burstConfetti();
+  }
+
+  function startHearts() {
+    const symbols = ['💗', '💖', '💕', '❤️', '💘'];
+    function createHeart() {
+      const heart = document.createElement('div');
+      heart.classList.add('heart');
+      heart.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+      heart.style.left = Math.random() * 100 + 'vw';
+      heart.style.fontSize = (14 + Math.random() * 20) + 'px';
+      const duration = 6 + Math.random() * 6;
+      heart.style.animationDuration = duration + 's';
+      document.getElementById('celebrationScreen').appendChild(heart);
+      setTimeout(() => heart.remove(), duration * 1000);
+    }
+    for (let i = 0; i < 20; i++) setTimeout(createHeart, i * 150);
+    setInterval(createHeart, 400);
+  }
+
+  function burstConfetti() {
+    const colors = ['#ff6b81', '#ffd66b', '#6bffb8', '#6bc7ff', '#d66bff'];
+    function createConfetti() {
+      const c = document.createElement('div');
+      c.classList.add('confetti');
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.background = colors[Math.floor(Math.random() * colors.length)];
+      const duration = 3 + Math.random() * 3;
+      c.style.animationDuration = duration + 's';
+      document.getElementById('celebrationScreen').appendChild(c);
+      setTimeout(() => c.remove(), duration * 1000);
+    }
+    for (let i = 0; i < 60; i++) setTimeout(createConfetti, i * 30);
+  }
+
+  showQuestion();
+</script>
+
+</body>
+</html>
